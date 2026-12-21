@@ -3,7 +3,6 @@ name: Build mod
 on:
   push:
     branches: [ main, master ]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -21,14 +20,16 @@ jobs:
         with:
           gradle-version: 8.1.1
 
+      - name: Unpack project
+        run: unzip -q tenhalos-mod-source.zip
+
       - name: Build
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
-          echo "Building in $DIR"
-          cd "$DIR"
+          cd tenhalos
           gradle build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: tenhalos-jar
-          path: '**/build/libs/*.jar'
+          path: tenhalos/build/libs/*.jar
+          if-no-files-found: error
