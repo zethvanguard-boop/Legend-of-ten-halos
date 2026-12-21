@@ -20,16 +20,25 @@ jobs:
         with:
           gradle-version: 8.1.1
 
-      - name: Unpack project
-        run: unzip -q tenhalos-mod-source.zip
+      - name: Unpack any zip in the repo
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do echo "Unzipping $z"; unzip -oq "$z"; done
+          ls -la
 
       - name: Build
         run: |
-          cd tenhalos
+          DIR=""
+          for d in tenhalos .; do
+            if [ -f "$d/settings.gradle" ] && [ -d "$d/src/main/java" ]; then DIR="$d"; break; fi
+          done
+          if [ -z "$DIR" ]; then echo "No project with src/main/java found"; find . -maxdepth 3 -not -path './.git/*' | head -50; exit 1; fi
+          echo "Building in $DIR"
+          cd "$DIR"
           gradle build --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: tenhalos-jar
-          path: tenhalos/build/libs/*.jar
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
