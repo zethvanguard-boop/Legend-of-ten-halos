@@ -24,10 +24,10 @@ jobs:
           if [ -f tenhalos/settings.gradle ]; then echo "PROJECT_DIR=tenhalos" >> $GITHUB_ENV
           else echo "PROJECT_DIR=." >> $GITHUB_ENV; fi
 
-      # NeoGradle 7 (NeoForge 1.20.2) needs Gradle 8.5
+      # NeoGradle 7 (NeoForge 1.20.2) needs Gradle 8.7 or newer
       - uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: 8.5
+          gradle-version: 8.8
 
       - name: Build
         working-directory: ${{ env.PROJECT_DIR }}
